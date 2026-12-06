@@ -3,7 +3,7 @@
     {
       "name": "Discord",
       "icon": "discord",
-      "url": "https://discord.gg/uJAeKSAGDy",
+      "url": "",
       "description": "The main hangout: help, demos, model talk and the people building LocalAI and friends."
     },
     {
@@ -16,7 +16,7 @@
       "name": "GitHub",
       "icon": "github",
       "url": "https://github.com/mudler/localai.rocks",
-      "description": "This site is open source — issues, PRs and new community entries welcome."
+      "description": "This site is open source \u2014 issues, PRs and new community entries welcome."
     }
   ]
 }
