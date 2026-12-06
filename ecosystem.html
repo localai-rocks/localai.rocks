@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects ecosystem — localai.rocks</title>
+<meta name="description" content="A CNCF-style map of the local AI tooling ecosystem: inference engines, apps, training, speech, image generation and agents.">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  .search {
+    width: 100%; max-width: 420px;
+    padding: .55rem .9rem;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    margin: .6rem 0 1.4rem;
+  }
+  .search:focus { outline: 2px solid var(--green); outline-offset: -1px; }
+  section.cat { margin-bottom: 1.8rem; }
+  section.cat h2 { display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
+  section.cat .catdesc { color: var(--muted); font-size: .9rem; margin: .2rem 0 .8rem; }
+  .proj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: .7rem; }
+  .proj {
+    display: block;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: .8rem .9rem;
+    text-decoration: none;
+    color: var(--text);
+  }
+  .proj:hover { border-color: var(--green); color: var(--text); }
+  .proj .pn { font-weight: 600; display: flex; align-items: center; gap: .4rem; }
+  .proj .pn .ext { color: var(--faint); font-size: .8rem; }
+  .proj .pd { color: var(--muted); font-size: .84rem; margin-top: .15rem; }
+  .count { color: var(--faint); font-size: .85rem; font-weight: 400; }
+</style>
+</head>
+<body>
+<header class="site">
+  <a class="brand" href="index.html">localai<span class="dot">.</span>rocks</a>
+  <nav class="site">
+    <a href="community.html">Community map</a>
+    <a href="ecosystem.html" class="active">Ecosystem</a>
+    <a href="join.html">Join us</a>
+    <a href="https://github.com/mudler/localai.rocks">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Projects ecosystem</h1>
+  <p class="muted">The local AI tooling landscape, category by category — not just one project's stack. This is a starting point; the ecosystem moves fast, so PRs to keep it fresh are very welcome.</p>
+
+  <input class="search" id="search" type="search" placeholder="Filter projects… (e.g. llama, whisper, comfyui)" aria-label="Filter projects">
+
+  <div id="cats"></div>
+
+  <div class="cta" style="display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.4rem">
+    <a class="btn primary" id="add-proj" href="#">Add a project</a>
+    <a class="btn" href="https://github.com/mudler/localai.rocks/edit/main/data/projects.json">Edit data/projects.json on GitHub</a>
+  </div>
+
+  <details style="margin-top:1rem">
+    <summary>How to add a project</summary>
+    <p class="small muted" style="margin-top:.4rem">
+      Press <strong>Add a project</strong> to open an issue, or send a pull request editing
+      <code>data/projects.json</code> and adding an object under the right category:
+    </p>
+    <pre>{
+  "name": "llama.cpp",
+  "url": "https://github.com/ggml-org/llama.cpp",
+  "description": "LLM inference in C/C++, the engine under most local tools."
+}</pre>
+    <p class="small muted">New category? Add it to <code>categories</code> with a name, slug and one-line description.</p>
+  </details>
+</main>
+
+<footer class="site">
+  <a href="index.html">localai.rocks</a> — community-run, work in progress.
+</footer>
+
+<script>
+(function () {
+  var catsEl = document.getElementById('cats');
+  var searchEl = document.getElementById('search');
+  var data = { categories: [] };
+
+  function matches(proj, q) {
+    if (!q) return true;
+    var hay = (proj.name + ' ' + (proj.description || '') + ' ' + (proj.tags || []).join(' ')).toLowerCase();
+    return hay.indexOf(q) >= 0;
+  }
+
+  function render() {
+    var q = searchEl.value.trim().toLowerCase();
+    catsEl.textContent = '';
+    var total = 0;
+    data.categories.forEach(function (cat) {
+      var projs = (cat.projects || []).filter(function (p) { return matches(p, q); });
+      if (!projs.length) return;
+      total += projs.length;
+      var sec = document.createElement('section');
+      sec.className = 'cat';
+      var h = document.createElement('h2');
+      h.textContent = cat.name;
+      var count = document.createElement('span');
+      count.className = 'count';
+      count.textContent = projs.length + (projs.length === 1 ? ' project' : ' projects');
+      h.appendChild(count);
+      sec.appendChild(h);
+      if (cat.description) {
+        var d = document.createElement('div');
+        d.className = 'catdesc';
+        d.textContent = cat.description;
+        sec.appendChild(d);
+      }
+      var grid = document.createElement('div');
+      grid.className = 'proj-grid';
+      projs.forEach(function (p) {
+        var a = document.createElement('a');
+        a.className = 'proj';
+        a.href = p.url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        var pn = document.createElement('div');
+        pn.className = 'pn';
+        pn.textContent = p.name;
+        var ext = document.createElement('span');
+        ext.className = 'ext';
+        ext.textContent = '↗';
+        pn.appendChild(ext);
+        var pd = document.createElement('div');
+        pd.className = 'pd';
+        pd.textContent = p.description || '';
+        a.appendChild(pn);
+        a.appendChild(pd);
+        grid.appendChild(a);
+      });
+      sec.appendChild(grid);
+      catsEl.appendChild(sec);
+    });
+    if (!total) {
+      var none = document.createElement('p');
+      none.className = 'muted';
+      none.textContent = 'No projects match that filter.';
+      catsEl.appendChild(none);
+    }
+  }
+
+  fetch('data/projects.json').then(function (r) {
+    if (!r.ok) throw new Error('no data yet');
+    return r.json();
+  }).then(function (d) {
+    data = d;
+    render();
+  }).catch(function () {
+    catsEl.textContent = '';
+    var p = document.createElement('p');
+    p.className = 'muted';
+    p.textContent = 'No projects data yet.';
+    catsEl.appendChild(p);
+  });
+
+  searchEl.addEventListener('input', render);
+
+  var issueUrl = 'https://github.com/mudler/localai.rocks/issues/new?' +
+    'title=' + encodeURIComponent('[Project] Name of the project') +
+    '&body=' + encodeURIComponent(
+      '### Project\n(Name + repository URL)\n\n' +
+      '### Category\n(Inference engines & runtimes / Apps & frontends / Training & fine-tuning / Speech / Image & video / Agents & automation / Other)\n\n' +
+      '### One-line description\n');
+  document.getElementById('add-proj').href = issueUrl;
+})();
+</script>
+</body>
+</html>

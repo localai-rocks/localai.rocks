@@ -1,0 +1,22 @@
+{
+  "links": [
+    {
+      "name": "Discord",
+      "icon": "discord",
+      "url": "https://discord.gg/uJAeKSAGDy",
+      "description": "The main hangout: help, demos, model talk and the people building LocalAI and friends."
+    },
+    {
+      "name": "Telegram",
+      "icon": "telegram",
+      "url": "",
+      "description": "Chat with the community on Telegram."
+    },
+    {
+      "name": "GitHub",
+      "icon": "github",
+      "url": "https://github.com/mudler/localai.rocks",
+      "description": "This site is open source — issues, PRs and new community entries welcome."
+    }
+  ]
+}

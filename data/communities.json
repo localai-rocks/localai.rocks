@@ -1,0 +1,16 @@
+{
+  "communities": [
+    {
+      "name": "LocalAI Discord",
+      "type": "online",
+      "url": "https://discord.gg/uJAeKSAGDy",
+      "description": "The main hangout for LocalAI users and contributors: help, demos, model talk and community projects."
+    },
+    {
+      "name": "r/LocalLLaMA",
+      "type": "online",
+      "url": "https://www.reddit.com/r/LocalLLaMA/",
+      "description": "The biggest community for everything local LLM: runs, benchmarks, quantizations and hardware."
+    }
+  ]
+}

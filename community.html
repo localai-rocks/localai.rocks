@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Community map — localai.rocks</title>
+<meta name="description" content="A world map of local AI meetups, communities and workspaces.">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  .map-wrap { position: relative; }
+  svg#world { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 10px; background: #0a0e14; }
+  svg#world .land { fill: #1c2128; stroke: #2d333b; stroke-width: .5; }
+  svg#world .marker { cursor: pointer; }
+  svg#world .marker circle.dot { stroke: #0d1117; stroke-width: 1.5; }
+  svg#world .marker:hover circle.dot, svg#world .marker.sel circle.dot { stroke: #e6edf3; }
+  .legend { display: flex; gap: .9rem; flex-wrap: wrap; margin: .7rem 0; font-size: .82rem; color: var(--muted); }
+  .legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: .35rem; }
+  .filters { display: flex; gap: .4rem; flex-wrap: wrap; margin: .4rem 0 1rem; }
+  .filters button {
+    padding: .35rem .8rem; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--muted); font: inherit; font-size: .85rem; cursor: pointer;
+  }
+  .filters button.active { color: var(--text); border-color: var(--faint); }
+  .layout { display: grid; grid-template-columns: 1fr 300px; gap: 1rem; align-items: start; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+  #detail { position: sticky; top: 4.2rem; }
+  #detail .name { font-weight: 700; font-size: 1.05rem; margin-bottom: .15rem; }
+  #detail .where { color: var(--muted); font-size: .88rem; margin-bottom: .5rem; }
+  #detail .desc { font-size: .9rem; }
+  #detail a.link { display: inline-block; margin-top: .6rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .7rem; margin-top: .8rem; }
+  .grid .card { cursor: pointer; }
+  .grid .card:hover { border-color: var(--faint); }
+  .grid .card.sel { border-color: var(--green); }
+  .grid .card .t { font-weight: 600; margin-bottom: .1rem; }
+  .grid .card .s { color: var(--muted); font-size: .82rem; }
+  .cta { display: flex; gap: .7rem; flex-wrap: wrap; margin: 1rem 0; }
+</style>
+</head>
+<body>
+<header class="site">
+  <a class="brand" href="index.html">localai<span class="dot">.</span>rocks</a>
+  <nav class="site">
+    <a href="community.html" class="active">Community map</a>
+    <a href="ecosystem.html">Ecosystem</a>
+    <a href="join.html">Join us</a>
+    <a href="https://github.com/mudler/localai.rocks">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Community map</h1>
+  <p class="muted">Local AI meetups, communities and workspaces around the world. Click a marker or a card for details.</p>
+
+  <div class="filters" id="filters"></div>
+
+  <div class="layout">
+    <div class="map-wrap">
+      <svg id="world" viewBox="0 0 1000 500" role="img" aria-label="World map of local AI communities">
+        <path class="land" id="land"></path>
+        <g id="markers"></g>
+      </svg>
+      <div class="legend">
+        <span><span class="sw" style="background:var(--orange)"></span>Meetup</span>
+        <span><span class="sw" style="background:var(--green)"></span>Community</span>
+        <span><span class="sw" style="background:var(--blue)"></span>Online</span>
+        <span><span class="sw" style="background:var(--purple)"></span>Workspace</span>
+      </div>
+    </div>
+    <aside class="card" id="detail">
+      <div class="name">Pick a community</div>
+      <div class="desc muted">Select a marker on the map or a card below to see details and links.</div>
+    </aside>
+  </div>
+
+  <h2 style="margin-top:1.6rem">All entries</h2>
+  <div class="grid" id="list"></div>
+
+  <div class="cta">
+    <a class="btn primary" id="add-issue" href="#">Add your meetup or community</a>
+    <a class="btn" href="https://github.com/mudler/localai.rocks/edit/main/data/communities.json">Edit data/communities.json on GitHub</a>
+  </div>
+
+  <details>
+    <summary>How to add an entry (2 minutes, no account needed for an issue)</summary>
+    <p class="small muted" style="margin-top:.4rem">
+      Easiest: press <strong>Add your meetup or community</strong> and fill in the issue — we'll add it to the map.
+    </p>
+    <p class="small muted">Or send a pull request: edit <code>data/communities.json</code> on GitHub and add an object like:</p>
+    <pre>{
+  "name": "Berlin Local AI Meetup",
+  "type": "meetup",            // meetup | community | online | workspace
+  "city": "Berlin",
+  "country": "Germany",
+  "lat": 52.52,
+  "lon": 13.405,
+  "url": "https://...",
+  "description": "Monthly gatherings for people building with local AI."
+}</pre>
+    <p class="small muted">Online communities don't need <code>lat</code>/<code>lon</code> — they show in the list only.</p>
+  </details>
+</main>
+
+<footer class="site">
+  <a href="index.html">localai.rocks</a> — community-run, work in progress.
+  Map data: <a href="https://github.com/topojson/world-atlas">world-atlas</a> (Natural Earth, public domain).
+</footer>
+
+<script src="assets/world-path.js"></script>
+<script>
+(function () {
+  var COLORS = { meetup: '#f0883e', community: '#3fb950', online: '#58a6ff', workspace: '#bc8cff' };
+  var LABELS = { meetup: 'Meetup', community: 'Community', online: 'Online', workspace: 'Workspace' };
+  var entries = [];
+  var filter = 'all';
+  var selected = -1;
+
+  var land = document.getElementById('land');
+  var markersG = document.getElementById('markers');
+  var listEl = document.getElementById('list');
+  var detailEl = document.getElementById('detail');
+  var filtersEl = document.getElementById('filters');
+
+  document.getElementById('land').setAttribute('d', window.WORLD_D || '');
+
+  function project(lat, lon) {
+    return [(lon + 180) / 360 * 1000, (90 - lat) / 180 * 500];
+  }
+
+  function visible(e) {
+    return filter === 'all' || e.type === filter;
+  }
+
+  function showDetail(i) {
+    selected = i;
+    var e = entries[i];
+    detailEl.textContent = '';
+    var name = document.createElement('div');
+    name.className = 'name';
+    name.textContent = e.name;
+    var pill = document.createElement('span');
+    pill.className = 'pill ' + (COLORS[e.type] ? e.type : 'community');
+    pill.textContent = LABELS[e.type] || e.type;
+    name.appendChild(document.createTextNode(' '));
+    name.appendChild(pill);
+    detailEl.appendChild(name);
+    var where = document.createElement('div');
+    where.className = 'where';
+    where.textContent = [e.city, e.country].filter(Boolean).join(', ') || 'Online';
+    detailEl.appendChild(where);
+    if (e.description) {
+      var desc = document.createElement('div');
+      desc.className = 'desc';
+      desc.textContent = e.description;
+      detailEl.appendChild(desc);
+    }
+    if (e.url) {
+      var a = document.createElement('a');
+      a.className = 'link';
+      a.href = e.url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = 'Visit ↗';
+      detailEl.appendChild(a);
+    }
+    render();
+  }
+
+  function render() {
+    // markers
+    markersG.textContent = '';
+    entries.forEach(function (e, i) {
+      if (!visible(e) || e.lat == null || e.lon == null) return;
+      var p = project(e.lat, e.lon);
+      var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('class', 'marker' + (i === selected ? ' sel' : ''));
+      var halo = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      halo.setAttribute('cx', p[0]); halo.setAttribute('cy', p[1]); halo.setAttribute('r', 9);
+      halo.setAttribute('fill', COLORS[e.type] || COLORS.community);
+      halo.setAttribute('opacity', '.25');
+      var dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      dot.setAttribute('class', 'dot');
+      dot.setAttribute('cx', p[0]); dot.setAttribute('cy', p[1]); dot.setAttribute('r', 4.5);
+      dot.setAttribute('fill', COLORS[e.type] || COLORS.community);
+      var title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+      title.textContent = e.name + (e.city ? ' — ' + e.city : '');
+      g.appendChild(title); g.appendChild(halo); g.appendChild(dot);
+      g.addEventListener('click', function () { showDetail(i); });
+      markersG.appendChild(g);
+    });
+
+    // list
+    listEl.textContent = '';
+    var shown = 0;
+    entries.forEach(function (e, i) {
+      if (!visible(e)) return;
+      shown++;
+      var card = document.createElement('div');
+      card.className = 'card' + (i === selected ? ' sel' : '');
+      var t = document.createElement('div');
+      t.className = 't';
+      t.textContent = e.name;
+      var s = document.createElement('div');
+      s.className = 's';
+      var where = [e.city, e.country].filter(Boolean).join(', ');
+      s.textContent = (where ? where + ' · ' : '') + (LABELS[e.type] || e.type);
+      card.appendChild(t); card.appendChild(s);
+      card.addEventListener('click', function () { showDetail(i); });
+      listEl.appendChild(card);
+    });
+    if (!shown) {
+      var empty = document.createElement('div');
+      empty.className = 'muted small';
+      empty.textContent = 'Nothing here yet — be the first to add one below.';
+      listEl.appendChild(empty);
+    }
+  }
+
+  function buildFilters() {
+    var types = ['all', 'meetup', 'community', 'online', 'workspace'];
+    types.forEach(function (t) {
+      var b = document.createElement('button');
+      b.textContent = t === 'all' ? 'All' : LABELS[t] + 's';
+      if (t === filter) b.className = 'active';
+      b.addEventListener('click', function () {
+        filter = t;
+        Array.prototype.forEach.call(filtersEl.children, function (x) { x.className = ''; });
+        b.className = 'active';
+        render();
+      });
+      filtersEl.appendChild(b);
+    });
+  }
+
+  fetch('data/communities.json').then(function (r) {
+    if (!r.ok) throw new Error('no data yet');
+    return r.json();
+  }).then(function (data) {
+    entries = (data.communities || []).slice().sort(function (a, b) {
+      return (a.name || '').localeCompare(b.name || '');
+    });
+    buildFilters();
+    render();
+  }).catch(function () {
+    listEl.textContent = '';
+    var empty = document.createElement('div');
+    empty.className = 'muted small';
+    empty.textContent = 'No communities data yet — add the first one below.';
+    listEl.appendChild(empty);
+  });
+
+  // Prefill the GitHub issue
+  var issueUrl = 'https://github.com/mudler/localai.rocks/issues/new?' +
+    'title=' + encodeURIComponent('[Community] Name of your meetup/community') +
+    '&body=' + encodeURIComponent(
+      '### What is it?\n(Meetup, community, online group, workspace...)\n\n' +
+      '### Type\nmeetup / community / online / workspace\n\n' +
+      '### Where?\n(City, country — and lat/lon if you know them)\n\n' +
+      '### Link\n(website, Discord, Telegram, ...)\n\n' +
+      '### Short description\n');
+  document.getElementById('add-issue').href = issueUrl;
+})();
+</script>
+</body>
+</html>
