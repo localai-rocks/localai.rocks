@@ -5,16 +5,56 @@
       "slug": "runtimes",
       "description": "The engines that actually run models on your hardware.",
       "projects": [
-        { "name": "llama.cpp", "url": "https://github.com/ggml-org/llama.cpp", "description": "LLM inference in C/C++ — the engine under most local tools." },
-        { "name": "Ollama", "url": "https://github.com/ollama/ollama", "description": "Simple local model runner with a one-command model library." },
-        { "name": "vLLM", "url": "https://github.com/vllm-project/vllm", "description": "Fast, memory-efficient inference and serving for production." },
-        { "name": "LocalAI", "url": "https://github.com/mudler/LocalAI", "description": "Open-source, local-first alternative to OpenAI-compatible APIs: LLMs, images, audio." },
-        { "name": "llamafile", "url": "https://github.com/Mozilla-Ocho/llamafile", "description": "Single-file, zero-install LLM executables built on llama.cpp." },
-        { "name": "exo", "url": "https://github.com/exo-explore/exo", "description": "Run frontier-scale models across a cluster of everyday devices." },
-        { "name": "MLC-LLM", "url": "https://github.com/mlc-ai/mlc-llm", "description": "Universal compiler for deploying LLMs natively on GPUs and phones." },
-        { "name": "SGLang", "url": "https://github.com/sgl-project/sglang", "description": "Fast serving framework with structured language programs." },
-        { "name": "Strata", "url": "https://github.com/Niko1221/Strata", "description": "Big models on any consumer hardware — one-click install for Intel, AMD, Nvidia and Apple." },
-        { "name": "colibri", "url": "https://github.com/JustVugg/colibri", "description": "Hierarchical MoE inference: hot experts on GPU, warm in RAM, cold on NVMe. Written in C." }
+        {
+          "name": "llama.cpp",
+          "url": "https://github.com/ggml-org/llama.cpp",
+          "description": "LLM inference in C/C++ \u2014 the engine under most local tools."
+        },
+        {
+          "name": "Ollama",
+          "url": "https://github.com/ollama/ollama",
+          "description": "Simple local model runner with a one-command model library."
+        },
+        {
+          "name": "vLLM",
+          "url": "https://github.com/vllm-project/vllm",
+          "description": "Fast, memory-efficient inference and serving for production."
+        },
+        {
+          "name": "LocalAI",
+          "url": "https://github.com/mudler/LocalAI",
+          "description": "Open-source, local-first alternative to OpenAI-compatible APIs: LLMs, images, audio."
+        },
+        {
+          "name": "llamafile",
+          "url": "https://github.com/Mozilla-Ocho/llamafile",
+          "description": "Single-file, zero-install LLM executables built on llama.cpp."
+        },
+        {
+          "name": "exo",
+          "url": "https://github.com/exo-explore/exo",
+          "description": "Run frontier-scale models across a cluster of everyday devices."
+        },
+        {
+          "name": "MLC-LLM",
+          "url": "https://github.com/mlc-ai/mlc-llm",
+          "description": "Universal compiler for deploying LLMs natively on GPUs and phones."
+        },
+        {
+          "name": "SGLang",
+          "url": "https://github.com/sgl-project/sglang",
+          "description": "Fast serving framework with structured language programs."
+        },
+        {
+          "name": "Strata",
+          "url": "https://github.com/Niko1221/Strata",
+          "description": "Big models on any consumer hardware \u2014 one-click install for Intel, AMD, Nvidia and Apple."
+        },
+        {
+          "name": "colibri",
+          "url": "https://github.com/JustVugg/colibri",
+          "description": "Hierarchical MoE inference: hot experts on GPU, warm in RAM, cold on NVMe. Written in C."
+        }
       ]
     },
     {
@@ -22,11 +62,31 @@
       "slug": "apps",
       "description": "Desktop apps, chat UIs and gateways people actually talk to.",
       "projects": [
-        { "name": "LM Studio", "url": "https://lmstudio.ai", "description": "Discover, download and chat with local models from a polished desktop app." },
-        { "name": "Jan", "url": "https://github.com/menloresearch/jan", "description": "Open-source ChatGPT alternative that runs offline." },
-        { "name": "GPT4All", "url": "https://github.com/nomic-ai/gpt4all", "description": "Easy local chat with models, by Nomic." },
-        { "name": "Open WebUI", "url": "https://github.com/open-webui/open-webui", "description": "Extensible, self-hosted web UI for LLMs — works with Ollama and OpenAI-compatible APIs." },
-        { "name": "AnythingLLM", "url": "https://github.com/Mintplex-Labs/anything-llm", "description": "All-in-one local RAG chatbot workspace with agents." }
+        {
+          "name": "LM Studio",
+          "url": "https://lmstudio.ai",
+          "description": "Discover, download and chat with local models from a polished desktop app."
+        },
+        {
+          "name": "Jan",
+          "url": "https://github.com/menloresearch/jan",
+          "description": "Open-source ChatGPT alternative that runs offline."
+        },
+        {
+          "name": "GPT4All",
+          "url": "https://github.com/nomic-ai/gpt4all",
+          "description": "Easy local chat with models, by Nomic."
+        },
+        {
+          "name": "Open WebUI",
+          "url": "https://github.com/open-webui/open-webui",
+          "description": "Extensible, self-hosted web UI for LLMs \u2014 works with Ollama and OpenAI-compatible APIs."
+        },
+        {
+          "name": "AnythingLLM",
+          "url": "https://github.com/Mintplex-Labs/anything-llm",
+          "description": "All-in-one local RAG chatbot workspace with agents."
+        }
       ]
     },
     {
@@ -34,23 +94,68 @@
       "slug": "training",
       "description": "Fine-tune, train and adapt models on your own hardware.",
       "projects": [
-        { "name": "Unsloth", "url": "https://github.com/unslothai/unsloth", "description": "2x faster fine-tuning with much less VRAM for popular models." },
-        { "name": "Axolotl", "url": "https://github.com/axolotl-ai-cloud/axolotl", "description": "Configuration-driven fine-tuning for many model families." },
-        { "name": "LLaMA-Factory", "url": "https://github.com/hiyouga/LLaMA-Factory", "description": "Unified fine-tuning, evaluation and export with a web UI." },
-        { "name": "MLX", "url": "https://github.com/ml-explore/mlx", "description": "Apple's array framework for efficient ML on Apple silicon." },
-        { "name": "torchtune", "url": "https://github.com/pytorch/torchtune", "description": "PyTorch-native, hackable fine-tuning library." }
+        {
+          "name": "Unsloth",
+          "url": "https://github.com/unslothai/unsloth",
+          "description": "2x faster fine-tuning with much less VRAM for popular models."
+        },
+        {
+          "name": "Axolotl",
+          "url": "https://github.com/axolotl-ai-cloud/axolotl",
+          "description": "Configuration-driven fine-tuning for many model families."
+        },
+        {
+          "name": "LLaMA-Factory",
+          "url": "https://github.com/hiyouga/LLaMA-Factory",
+          "description": "Unified fine-tuning, evaluation and export with a web UI."
+        },
+        {
+          "name": "MLX",
+          "url": "https://github.com/ml-explore/mlx",
+          "description": "Apple's array framework for efficient ML on Apple silicon."
+        },
+        {
+          "name": "torchtune",
+          "url": "https://github.com/pytorch/torchtune",
+          "description": "PyTorch-native, hackable fine-tuning library."
+        }
       ]
     },
     {
-      "name": "Speech — STT & TTS",
+      "name": "Speech \u2014 STT & TTS",
       "slug": "speech",
       "description": "Local speech-to-text and text-to-speech.",
       "projects": [
-        { "name": "whisper.cpp", "url": "https://github.com/ggml-org/whisper.cpp", "description": "Port of OpenAI Whisper to C/C++ — fast speech recognition anywhere." },
-        { "name": "faster-whisper", "url": "https://github.com/SYSTRAN/faster-whisper", "description": "4x faster Whisper using CTranslate2." },
-        { "name": "Piper", "url": "https://github.com/rhasspy/piper", "description": "Fast, local neural TTS — runs even on a Raspberry Pi." },
-        { "name": "Kokoro", "url": "https://github.com/hexgrad/kokoro", "description": "Open-weight 82M TTS with surprisingly good quality." },
-        { "name": "VoiceStudio", "url": "https://github.com/debpalash/VoiceStudio", "description": "Open-source, fully-local ElevenLabs alternative — voice cloning and TTS." }
+        {
+          "name": "whisper.cpp",
+          "url": "https://github.com/ggml-org/whisper.cpp",
+          "description": "Port of OpenAI Whisper to C/C++ \u2014 fast speech recognition anywhere."
+        },
+        {
+          "name": "parakeet.cpp",
+          "url": "https://github.com/mudler/parakeet.cpp",
+          "description": "Fast, portable Parakeet ASR in C++ with ggml \u2014 NVIDIA's speech models, run locally."
+        },
+        {
+          "name": "faster-whisper",
+          "url": "https://github.com/SYSTRAN/faster-whisper",
+          "description": "4x faster Whisper using CTranslate2."
+        },
+        {
+          "name": "Piper",
+          "url": "https://github.com/rhasspy/piper",
+          "description": "Fast, local neural TTS \u2014 runs even on a Raspberry Pi."
+        },
+        {
+          "name": "Kokoro",
+          "url": "https://github.com/hexgrad/kokoro",
+          "description": "Open-weight 82M TTS with surprisingly good quality."
+        },
+        {
+          "name": "VoiceStudio",
+          "url": "https://github.com/debpalash/VoiceStudio",
+          "description": "Open-source, fully-local ElevenLabs alternative \u2014 voice cloning and TTS."
+        }
       ]
     },
     {
@@ -58,10 +163,26 @@
       "slug": "image",
       "description": "Run diffusion models and generative media locally.",
       "projects": [
-        { "name": "ComfyUI", "url": "https://github.com/comfyanonymous/ComfyUI", "description": "Node-based graphical interface for diffusion models." },
-        { "name": "Stable Diffusion WebUI", "url": "https://github.com/AUTOMATIC1111/stable-diffusion-webui", "description": "The classic browser UI for Stable Diffusion." },
-        { "name": "InvokeAI", "url": "https://github.com/invoke-ai/InvokeAI", "description": "Professional creative toolkit for diffusion models." },
-        { "name": "Fooocus", "url": "https://github.com/lllyasviel/Fooocus", "description": "Midjourney-like simplicity for local image generation." }
+        {
+          "name": "ComfyUI",
+          "url": "https://github.com/comfyanonymous/ComfyUI",
+          "description": "Node-based graphical interface for diffusion models."
+        },
+        {
+          "name": "Stable Diffusion WebUI",
+          "url": "https://github.com/AUTOMATIC1111/stable-diffusion-webui",
+          "description": "The classic browser UI for Stable Diffusion."
+        },
+        {
+          "name": "InvokeAI",
+          "url": "https://github.com/invoke-ai/InvokeAI",
+          "description": "Professional creative toolkit for diffusion models."
+        },
+        {
+          "name": "Fooocus",
+          "url": "https://github.com/lllyasviel/Fooocus",
+          "description": "Midjourney-like simplicity for local image generation."
+        }
       ]
     },
     {
@@ -69,9 +190,21 @@
       "slug": "agents",
       "description": "Local-first agents and tooling that put models to work.",
       "projects": [
-        { "name": "Open Interpreter", "url": "https://github.com/OpenInterpreter/open-interpreter", "description": "Let LLMs run code (Python, shell, JS) on your machine." },
-        { "name": "Goose", "url": "https://github.com/block/goose", "description": "Open-source, local-first AI agent by Block." },
-        { "name": "Agent Zero", "url": "https://github.com/frdel/agent-zero", "description": "Personal AI agent framework that runs on your own hardware." }
+        {
+          "name": "Open Interpreter",
+          "url": "https://github.com/OpenInterpreter/open-interpreter",
+          "description": "Let LLMs run code (Python, shell, JS) on your machine."
+        },
+        {
+          "name": "Goose",
+          "url": "https://github.com/block/goose",
+          "description": "Open-source, local-first AI agent by Block."
+        },
+        {
+          "name": "Agent Zero",
+          "url": "https://github.com/frdel/agent-zero",
+          "description": "Personal AI agent framework that runs on your own hardware."
+        }
       ]
     }
   ]

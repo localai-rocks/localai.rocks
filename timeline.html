@@ -7,41 +7,149 @@
 <meta name="description" content="The local AI timeline: from llama.cpp to today, the projects, models and milestones that built the local AI movement.">
 <link rel="stylesheet" href="assets/site.css">
 <style>
-  .filters { display: flex; gap: .4rem; flex-wrap: wrap; margin: .8rem 0 1.4rem; }
+  /* ---- controls ---- */
+  .controls { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; margin: .9rem 0 .4rem; }
+  .filters { display: flex; gap: .4rem; flex-wrap: wrap; }
   .filters button {
     padding: .35rem .8rem; border-radius: 999px; border: 1px solid var(--line);
     background: var(--panel); color: var(--muted); font: inherit; font-size: .85rem; cursor: pointer;
   }
-  .filters button.active { color: var(--text); border-color: var(--faint); }
-  .timeline { position: relative; margin: 0; padding: 0 0 0 1.6rem; list-style: none; }
-  .timeline::before {
-    content: ''; position: absolute; left: .45rem; top: .4rem; bottom: .4rem;
-    width: 2px; background: linear-gradient(#f0883e, #58a6ff, #3fb950);
-    border-radius: 2px; opacity: .5;
+  .filters button:hover { border-color: var(--faint); color: var(--text); }
+  .filters button.active { color: var(--text); border-color: var(--faint); background: #1c2330; }
+  .filters button .sw { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: .4rem; }
+  .search {
+    margin-left: auto; padding: .4rem .8rem; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--text); font: inherit; font-size: .88rem;
+    width: min(260px, 100%);
   }
-  .year {
-    position: relative; margin: 1.6rem 0 .8rem; font-size: 1.15rem; font-weight: 700; color: var(--text);
+  .search:focus { outline: none; border-color: var(--blue); }
+  .search::placeholder { color: var(--faint); }
+
+  /* ---- sticky year nav ---- */
+  .yearchips {
+    position: sticky; top: 3.55rem; z-index: 9;
+    display: flex; gap: .35rem; flex-wrap: wrap;
+    padding: .55rem 0; margin-bottom: .4rem;
+    background: rgba(13, 17, 23, .92); backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
   }
-  .year::before {
-    content: ''; position: absolute; left: -1.6rem; top: .35rem; width: 12px; height: 12px;
-    border-radius: 50%; background: var(--bg); border: 2px solid var(--faint);
+  .yearchips button {
+    padding: .25rem .7rem; border-radius: 999px; border: 1px solid var(--line);
+    background: transparent; color: var(--muted); font: inherit; font-size: .82rem; cursor: pointer;
   }
-  .timeline li.event { position: relative; margin-bottom: .7rem; }
-  .timeline li.event::before {
-    content: ''; position: absolute; left: -1.42rem; top: .8rem; width: 8px; height: 8px;
-    border-radius: 50%; background: var(--dot, var(--blue)); box-shadow: 0 0 0 3px var(--bg);
+  .yearchips button:hover { color: var(--text); border-color: var(--faint); }
+  .yearchips button.active { color: #04110a; background: var(--green); border-color: var(--green); font-weight: 600; }
+
+  /* ---- stats ---- */
+  .stats { color: var(--muted); font-size: .85rem; margin-bottom: 1rem; }
+  .stats b { color: var(--text); font-weight: 600; }
+
+  /* ---- the timeline ---- */
+  .tl { position: relative; margin: 1.4rem 0 0; padding: .4rem 0 1rem; list-style: none; }
+  .tl::before {
+    content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px;
+    background: linear-gradient(#f0883e, #58a6ff 45%, #3fb950); opacity: .28; border-radius: 2px;
   }
-  .event .card { display: block; text-decoration: none; color: var(--text); }
-  a.event .card:hover { border-color: var(--dot, var(--faint)); }
-  .event .when { color: var(--muted); font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; }
-  .event .t { font-weight: 600; margin-top: .1rem; }
-  .event .d { color: var(--muted); font-size: .87rem; margin-top: .1rem; }
-  .event .kind { float: right; }
-  .kind.project   { color: var(--blue);   border-color: var(--blue); }
-  .kind.model     { color: var(--green);  border-color: var(--green); }
-  .kind.milestone { color: var(--orange); border-color: var(--orange); }
-  .legend { display: flex; gap: .9rem; flex-wrap: wrap; font-size: .82rem; color: var(--muted); }
-  .legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: .35rem; }
+  .tl-fill {
+    position: absolute; left: 50%; top: 0; width: 2px; margin-left: -1px; height: 0;
+    background: linear-gradient(#f0883e, #58a6ff 45%, #3fb950); border-radius: 2px;
+    box-shadow: 0 0 10px 1px rgba(88, 166, 255, .55);
+    transition: height .1s linear;
+  }
+
+  /* year headers */
+  .tl .year { position: relative; text-align: center; margin: 2.6rem 0 1.6rem; scroll-margin-top: 8.5rem; }
+  .tl .year:first-child { margin-top: .6rem; }
+  .tl .year .ghost {
+    position: absolute; left: 0; right: 0; top: -2.2rem; z-index: 0;
+    font-size: clamp(3.2rem, 9vw, 5.2rem); font-weight: 800; line-height: 1;
+    color: rgba(230, 237, 243, .05); letter-spacing: .02em; user-select: none;
+  }
+  .tl .year .yl {
+    position: relative; z-index: 1; display: inline-block;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 999px;
+    padding: .25rem 1.1rem; font-weight: 700; font-size: 1.05rem;
+  }
+  .tl .year .count { color: var(--faint); font-weight: 400; font-size: .8rem; margin-left: .45rem; }
+  .tl .year::after {
+    content: ''; position: absolute; left: 50%; bottom: -1.05rem; width: 9px; height: 9px; margin-left: -4.5px;
+    border-radius: 50%; background: var(--bg); border: 2px solid var(--faint); z-index: 1;
+  }
+
+  /* event cards — alternating on wide screens */
+  .tl .event { position: relative; width: calc(50% - 2.4rem); margin-bottom: 1rem;
+    opacity: 0; transform: translateY(16px);
+    transition: opacity .55s ease, transform .55s ease;
+  }
+  .tl .event.show { opacity: 1; transform: none; }
+  .tl .event.side-l { margin-right: auto; }
+  .tl .event.side-r { margin-left: auto; }
+  .tl .event::before { /* dot on the spine */
+    content: ''; position: absolute; top: 1.05rem; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--dot, var(--blue)); box-shadow: 0 0 8px 1px var(--dot, var(--blue));
+  }
+  .tl .event.side-l::before { right: calc(-2.4rem - 5px); }
+  .tl .event.side-r::before { left: calc(-2.4rem - 5px); }
+  .tl .event::after { /* tick connecting card to spine */
+    content: ''; position: absolute; top: calc(1.05rem + 4px); height: 2px; width: 2.4rem;
+    background: var(--line);
+  }
+  .tl .event.side-l::after { right: -2.4rem; }
+  .tl .event.side-r::after { left: -2.4rem; }
+
+  .event .card {
+    display: block; text-decoration: none; color: var(--text);
+    border-left: 3px solid var(--dot, var(--faint));
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  a.event .card:hover, a.event .card:focus-visible {
+    transform: translateY(-2px);
+    border-color: var(--dot, var(--faint));
+    box-shadow: 0 8px 26px -10px var(--dot, rgba(88,166,255,.4));
+    color: var(--text);
+  }
+  .event .meta { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+  .event .when { color: var(--muted); font-size: .75rem; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+  .event .t { font-weight: 600; margin-top: .3rem; }
+  .event .t .go { color: var(--faint); font-size: .85em; margin-left: .3rem; }
+  a.event .card:hover .t .go { color: var(--dot, var(--blue)); }
+  .event .d { color: var(--muted); font-size: .86rem; margin-top: .2rem; }
+  .kind.project   { color: var(--blue);   border-color: rgba(88,166,255,.5);  background: rgba(88,166,255,.08); }
+  .kind.model     { color: var(--green);  border-color: rgba(63,185,80,.5);   background: rgba(63,185,80,.08); }
+  .kind.milestone { color: var(--orange); border-color: rgba(240,136,62,.5);  background: rgba(240,136,62,.08); }
+
+  /* today marker */
+  .tl .now { position: relative; text-align: center; margin: 2.2rem 0 .4rem; }
+  .tl .now .pulse {
+    display: inline-block; width: 12px; height: 12px; border-radius: 50%;
+    background: var(--green); animation: pulse 2.2s ease-out infinite;
+  }
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(63,185,80,.55); }
+    75%  { box-shadow: 0 0 0 14px rgba(63,185,80,0); }
+    100% { box-shadow: 0 0 0 0 rgba(63,185,80,0); }
+  }
+  .tl .now .label { margin-top: .5rem; color: var(--muted); font-size: .85rem; }
+
+  .tl .empty { text-align: center; color: var(--muted); padding: 2rem 0; }
+
+  /* ---- mobile: single column, spine on the left ---- */
+  @media (max-width: 859px) {
+    .tl::before, .tl-fill { left: .55rem; margin-left: 0; }
+    .tl .year { text-align: left; padding-left: 2.1rem; }
+    .tl .year .ghost { left: 2.1rem; right: auto; }
+    .tl .year::after { left: .55rem; margin-left: -4.5px; }
+    .tl .event, .tl .event.side-l, .tl .event.side-r { width: auto; margin: 0 0 .9rem 2.1rem; }
+    .tl .event.side-l::before, .tl .event.side-r::before { left: calc(-1.55rem - 5px); right: auto; }
+    .tl .event.side-l::after, .tl .event.side-r::after { left: -1.55rem; right: auto; width: 1.55rem; }
+    .search { margin-left: 0; width: 100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tl .event { opacity: 1; transform: none; transition: none; }
+    .event .card, .tl-fill { transition: none; }
+    .tl .now .pulse { animation: none; }
+  }
 </style>
 </head>
 <body>
@@ -60,14 +168,16 @@
   <h1>Timeline</h1>
   <p class="muted">How local AI got here: the projects, model releases and milestones that built the movement — from the first llama.cpp commits to open reasoning models you can run at home.</p>
 
-  <div class="filters" id="filters"></div>
-  <div class="legend" style="margin-bottom:1.2rem">
-    <span><span class="sw" style="background:var(--blue)"></span>Project</span>
-    <span><span class="sw" style="background:var(--green)"></span>Model release</span>
-    <span><span class="sw" style="background:var(--orange)"></span>Milestone</span>
+  <div class="stats" id="stats"></div>
+
+  <div class="controls">
+    <div class="filters" id="filters"></div>
+    <input class="search" id="search" type="search" placeholder="Search events…" aria-label="Search events">
   </div>
 
-  <ol class="timeline" id="timeline"></ol>
+  <div class="yearchips" id="yearchips" aria-label="Jump to year"></div>
+
+  <ol class="tl" id="timeline"></ol>
 
   <div class="cta" style="display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.4rem">
     <a class="btn primary" id="add-event" href="#">Add an event</a>
@@ -98,13 +208,27 @@
 <script>
 (function () {
   var DOT = { project: '#58a6ff', model: '#3fb950', milestone: '#f0883e' };
+  var ICON = { project: '🛠', model: '🧠', milestone: '🚩' };
   var KIND_LABEL = { project: 'Project', model: 'Model', milestone: 'Milestone' };
   var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var events = [];
   var filter = 'all';
+  var query = '';
 
   var tlEl = document.getElementById('timeline');
   var filtersEl = document.getElementById('filters');
+  var chipsEl = document.getElementById('yearchips');
+  var searchEl = document.getElementById('search');
+  var statsEl = document.getElementById('stats');
+
+  var revealObs = null;
+  if ('IntersectionObserver' in window) {
+    revealObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('show'); revealObs.unobserve(en.target); }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+  }
 
   function fmtDate(iso) {
     var p = iso.split('-');
@@ -112,41 +236,79 @@
     return (d ? MONTHS[m] + ' ' + d + ', ' : MONTHS[m] + ' ') + y;
   }
 
+  function matches(e) {
+    if (filter !== 'all' && e.kind !== filter) return false;
+    if (query) {
+      var hay = (e.title + ' ' + (e.description || '') + ' ' + (KIND_LABEL[e.kind] || '')).toLowerCase();
+      if (hay.indexOf(query) === -1) return false;
+    }
+    return true;
+  }
+
   function render() {
     tlEl.textContent = '';
-    var shown = events.filter(function (e) { return filter === 'all' || e.kind === filter; });
+    var shown = events.filter(matches);
     shown.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
-    var lastYear = null;
+
+    // stats
+    if (events.length) {
+      var years = events.map(function (e) { return e.date.slice(0, 4); }).sort();
+      statsEl.innerHTML = '<b>' + events.length + '</b> events · <b>' + years[0] + ' → ' + years[years.length - 1] + '</b> · showing <b>' + shown.length + '</b>';
+    }
+
+    var frag = document.createDocumentFragment();
+    var fill = document.createElement('div');
+    fill.className = 'tl-fill';
+    fill.id = 'tl-fill';
+    frag.appendChild(fill);
+
+    var lastYear = null, side = 0, perYear = {}, i = 0;
+    shown.forEach(function (e) { perYear[e.date.slice(0, 4)] = (perYear[e.date.slice(0, 4)] || 0) + 1; });
+
     shown.forEach(function (e) {
       var year = e.date.slice(0, 4);
       if (year !== lastYear) {
         lastYear = year;
         var yh = document.createElement('li');
         yh.className = 'year';
-        yh.textContent = year;
-        tlEl.appendChild(yh);
+        yh.id = 'y' + year;
+        yh.innerHTML = '<span class="ghost" aria-hidden="true">' + year + '</span>' +
+          '<span class="yl">' + year + '<span class="count">' + perYear[year] + '</span></span>';
+        frag.appendChild(yh);
       }
+
       var li = document.createElement('li');
-      li.className = 'event';
+      li.className = 'event ' + (side++ % 2 === 0 ? 'side-l' : 'side-r');
       li.style.setProperty('--dot', DOT[e.kind] || DOT.project);
+      if (revealObs) {
+        li.style.transitionDelay = (i++ % 5) * 55 + 'ms';
+      }
 
       var inner = document.createElement(e.url ? 'a' : 'div');
       if (e.url) { inner.href = e.url; inner.target = '_blank'; inner.rel = 'noopener'; }
       inner.className = 'card';
 
+      var meta = document.createElement('div');
+      meta.className = 'meta';
       var kind = document.createElement('span');
       kind.className = 'pill kind ' + e.kind;
-      kind.textContent = KIND_LABEL[e.kind] || e.kind;
-      inner.appendChild(kind);
-
-      var when = document.createElement('div');
+      kind.textContent = (ICON[e.kind] || '') + ' ' + (KIND_LABEL[e.kind] || e.kind);
+      meta.appendChild(kind);
+      var when = document.createElement('span');
       when.className = 'when';
       when.textContent = fmtDate(e.date);
-      inner.appendChild(when);
+      meta.appendChild(when);
+      inner.appendChild(meta);
 
       var t = document.createElement('div');
       t.className = 't';
       t.textContent = e.title;
+      if (e.url) {
+        var go = document.createElement('span');
+        go.className = 'go';
+        go.textContent = '↗';
+        t.appendChild(go);
+      }
       inner.appendChild(t);
 
       if (e.description) {
@@ -156,20 +318,65 @@
         inner.appendChild(d);
       }
       li.appendChild(inner);
-      tlEl.appendChild(li);
+      frag.appendChild(li);
     });
+
+    // "today" marker
+    var now = document.createElement('li');
+    now.className = 'now';
+    now.innerHTML = '<span class="pulse" aria-hidden="true"></span>' +
+      '<div class="label">Today — the story continues. Missing something? <a href="#" id="now-add">Add it</a>.</div>';
+    frag.appendChild(now);
+
+    tlEl.appendChild(frag);
+
+    var nowAdd = document.getElementById('now-add');
+    if (nowAdd) nowAdd.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      document.getElementById('add-event').click();
+    });
+
     if (!shown.length) {
       var none = document.createElement('li');
-      none.className = 'muted';
-      none.textContent = 'Nothing here yet — add the first event below.';
+      none.className = 'empty';
+      none.textContent = 'Nothing matches — try another search or filter.';
       tlEl.appendChild(none);
     }
+
+    if (revealObs) {
+      Array.prototype.forEach.call(tlEl.querySelectorAll('.event'), function (el) { revealObs.observe(el); });
+    } else {
+      Array.prototype.forEach.call(tlEl.querySelectorAll('.event'), function (el) { el.classList.add('show'); });
+    }
+
+    buildYearChips(perYear);
+    onScroll();
+  }
+
+  function buildYearChips(perYear) {
+    chipsEl.textContent = '';
+    var years = Object.keys(perYear).sort();
+    years.forEach(function (y) {
+      var b = document.createElement('button');
+      b.textContent = y;
+      b.dataset.year = y;
+      b.addEventListener('click', function () {
+        var el = document.getElementById('y' + y);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      chipsEl.appendChild(b);
+    });
   }
 
   function buildFilters() {
     ['all', 'project', 'model', 'milestone'].forEach(function (t) {
       var b = document.createElement('button');
-      b.textContent = t === 'all' ? 'All' : KIND_LABEL[t] + 's';
+      var n = t === 'all' ? events.length : events.filter(function (e) { return e.kind === t; }).length;
+      if (t === 'all') {
+        b.textContent = 'All · ' + n;
+      } else {
+        b.innerHTML = '<span class="sw" style="background:' + DOT[t] + '"></span>' + KIND_LABEL[t] + 's · ' + n;
+      }
       if (t === filter) b.className = 'active';
       b.addEventListener('click', function () {
         filter = t;
@@ -180,6 +387,43 @@
       filtersEl.appendChild(b);
     });
   }
+
+  // scroll: progress line + year scrollspy
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      var rect = tlEl.getBoundingClientRect();
+      var fillEl = document.getElementById('tl-fill');
+      if (fillEl) {
+        var center = window.innerHeight * 0.55;
+        var p = (center - rect.top) / rect.height;
+        p = Math.max(0, Math.min(1, p));
+        fillEl.style.height = (p * 100) + '%';
+      }
+      // scrollspy
+      var years = chipsEl.querySelectorAll('button');
+      if (!years.length) return;
+      var active = years[0];
+      var probe = window.innerHeight * 0.4;
+      Array.prototype.forEach.call(years, function (b) {
+        var el = document.getElementById('y' + b.dataset.year);
+        if (el && el.getBoundingClientRect().top < probe) active = b;
+      });
+      Array.prototype.forEach.call(years, function (b) {
+        b.className = b === active ? 'active' : '';
+      });
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+
+  searchEl.addEventListener('input', function () {
+    query = searchEl.value.trim().toLowerCase();
+    render();
+  });
 
   fetch('data/timeline.json').then(function (r) {
     if (!r.ok) throw new Error('no data yet');
