@@ -335,6 +335,13 @@
       "title": "Inkling 2 Mini",
       "description": "Thinking Machines' 26.4B-A3.4B looped MoE \u2014 frontier-class open weights you can run locally.",
       "url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini"
+    },
+    {
+      "date": "2026-12-03",
+      "kind": "model",
+      "title": "Qwen4-35B-A3B",
+      "description": "Qwen4's open-weight local size \u2014 a 35B MoE with 3B active parameters, small enough to run at home.",
+      "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B"
     }
   ]
 }
