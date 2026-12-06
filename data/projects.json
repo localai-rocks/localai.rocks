@@ -54,6 +54,11 @@
           "name": "colibri",
           "url": "https://github.com/JustVugg/colibri",
           "description": "Hierarchical MoE inference: hot experts on GPU, warm in RAM, cold on NVMe. Written in C."
+        },
+        {
+          "name": "basalt",
+          "url": "https://github.com/jesdga95/basalt",
+          "description": "Fast local inference engine optimized for NVIDIA Blackwell \u2014 OpenAI-compatible, C++, MIT."
         }
       ]
     },

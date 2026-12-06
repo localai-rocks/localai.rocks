@@ -302,11 +302,39 @@
       "url": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
+      "date": "2026-08-24",
+      "kind": "model",
+      "title": "Qwen4",
+      "description": "Alibaba's Qwen4 open model series \u2014 hybrid linear + sparse attention, from Qwen4-Max down to local sizes.",
+      "url": "https://github.com/QwenLM/Qwen4"
+    },
+    {
       "date": "2026-09-24",
       "kind": "project",
       "title": "Strata",
       "description": "Big AI models on any consumer hardware \u2014 one-click install across Intel, AMD, Nvidia and Apple.",
       "url": "https://github.com/Niko1221/Strata"
+    },
+    {
+      "date": "2026-10-06",
+      "kind": "project",
+      "title": "basalt starts",
+      "description": "Local inference engine optimized for NVIDIA Blackwell \u2014 OpenAI-compatible, written in C++.",
+      "url": "https://github.com/jesdga95/basalt"
+    },
+    {
+      "date": "2026-10-17",
+      "kind": "model",
+      "title": "DeepSeek-V4.1-Flash-1017",
+      "description": "DeepSeek's V4.1 Flash refresh \u2014 the efficient Flash line keeps getting sharper.",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017"
+    },
+    {
+      "date": "2026-11-17",
+      "kind": "model",
+      "title": "Inkling 2 Mini",
+      "description": "Thinking Machines' 26.4B-A3.4B looped MoE \u2014 frontier-class open weights you can run locally.",
+      "url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini"
     }
   ]
 }
