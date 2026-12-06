@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timeline — localai.rocks</title>
+<meta name="description" content="The local AI timeline: from llama.cpp to today, the projects, models and milestones that built the local AI movement.">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  .filters { display: flex; gap: .4rem; flex-wrap: wrap; margin: .8rem 0 1.4rem; }
+  .filters button {
+    padding: .35rem .8rem; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--muted); font: inherit; font-size: .85rem; cursor: pointer;
+  }
+  .filters button.active { color: var(--text); border-color: var(--faint); }
+  .timeline { position: relative; margin: 0; padding: 0 0 0 1.6rem; list-style: none; }
+  .timeline::before {
+    content: ''; position: absolute; left: .45rem; top: .4rem; bottom: .4rem;
+    width: 2px; background: linear-gradient(#f0883e, #58a6ff, #3fb950);
+    border-radius: 2px; opacity: .5;
+  }
+  .year {
+    position: relative; margin: 1.6rem 0 .8rem; font-size: 1.15rem; font-weight: 700; color: var(--text);
+  }
+  .year::before {
+    content: ''; position: absolute; left: -1.6rem; top: .35rem; width: 12px; height: 12px;
+    border-radius: 50%; background: var(--bg); border: 2px solid var(--faint);
+  }
+  .timeline li.event { position: relative; margin-bottom: .7rem; }
+  .timeline li.event::before {
+    content: ''; position: absolute; left: -1.42rem; top: .8rem; width: 8px; height: 8px;
+    border-radius: 50%; background: var(--dot, var(--blue)); box-shadow: 0 0 0 3px var(--bg);
+  }
+  .event .card { display: block; text-decoration: none; color: var(--text); }
+  a.event .card:hover { border-color: var(--dot, var(--faint)); }
+  .event .when { color: var(--muted); font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; }
+  .event .t { font-weight: 600; margin-top: .1rem; }
+  .event .d { color: var(--muted); font-size: .87rem; margin-top: .1rem; }
+  .event .kind { float: right; }
+  .kind.project   { color: var(--blue);   border-color: var(--blue); }
+  .kind.model     { color: var(--green);  border-color: var(--green); }
+  .kind.milestone { color: var(--orange); border-color: var(--orange); }
+  .legend { display: flex; gap: .9rem; flex-wrap: wrap; font-size: .82rem; color: var(--muted); }
+  .legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: .35rem; }
+</style>
+</head>
+<body>
+<header class="site">
+  <a class="brand" href="index.html">localai<span class="dot">.</span>rocks</a>
+  <nav class="site">
+    <a href="community.html">Community map</a>
+    <a href="timeline.html" class="active">Timeline</a>
+    <a href="ecosystem.html">Ecosystem</a>
+    <a href="join.html">Join us</a>
+    <a href="https://github.com/mudler/localai.rocks">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Timeline</h1>
+  <p class="muted">How local AI got here: the projects, model releases and milestones that built the movement — from the first llama.cpp commits to open reasoning models you can run at home.</p>
+
+  <div class="filters" id="filters"></div>
+  <div class="legend" style="margin-bottom:1.2rem">
+    <span><span class="sw" style="background:var(--blue)"></span>Project</span>
+    <span><span class="sw" style="background:var(--green)"></span>Model release</span>
+    <span><span class="sw" style="background:var(--orange)"></span>Milestone</span>
+  </div>
+
+  <ol class="timeline" id="timeline"></ol>
+
+  <div class="cta" style="display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.4rem">
+    <a class="btn primary" id="add-event" href="#">Add an event</a>
+    <a class="btn" href="https://github.com/mudler/localai.rocks/edit/main/data/timeline.json">Edit data/timeline.json on GitHub</a>
+  </div>
+
+  <details style="margin-top:1rem">
+    <summary>How to add an event</summary>
+    <p class="small muted" style="margin-top:.4rem">
+      Press <strong>Add an event</strong> to open an issue, or send a pull request editing
+      <code>data/timeline.json</code> and adding an object like:
+    </p>
+    <pre>{
+  "date": "2025-06-01",
+  "kind": "project",          // project | model | milestone
+  "title": "Project or release name",
+  "description": "One line about why it mattered.",
+  "url": "https://..."
+}</pre>
+    <p class="small muted">Project start dates are the GitHub repo creation dates — check them before adding.</p>
+  </details>
+</main>
+
+<footer class="site">
+  <a href="index.html">localai.rocks</a> — community-run, work in progress. The story continues; PRs welcome.
+</footer>
+
+<script>
+(function () {
+  var DOT = { project: '#58a6ff', model: '#3fb950', milestone: '#f0883e' };
+  var KIND_LABEL = { project: 'Project', model: 'Model', milestone: 'Milestone' };
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var events = [];
+  var filter = 'all';
+
+  var tlEl = document.getElementById('timeline');
+  var filtersEl = document.getElementById('filters');
+
+  function fmtDate(iso) {
+    var p = iso.split('-');
+    var y = p[0], m = parseInt(p[1], 10) - 1, d = p[2] ? parseInt(p[2], 10) : null;
+    return (d ? MONTHS[m] + ' ' + d + ', ' : MONTHS[m] + ' ') + y;
+  }
+
+  function render() {
+    tlEl.textContent = '';
+    var shown = events.filter(function (e) { return filter === 'all' || e.kind === filter; });
+    shown.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    var lastYear = null;
+    shown.forEach(function (e) {
+      var year = e.date.slice(0, 4);
+      if (year !== lastYear) {
+        lastYear = year;
+        var yh = document.createElement('li');
+        yh.className = 'year';
+        yh.textContent = year;
+        tlEl.appendChild(yh);
+      }
+      var li = document.createElement('li');
+      li.className = 'event';
+      li.style.setProperty('--dot', DOT[e.kind] || DOT.project);
+
+      var inner = document.createElement(e.url ? 'a' : 'div');
+      if (e.url) { inner.href = e.url; inner.target = '_blank'; inner.rel = 'noopener'; }
+      inner.className = 'card';
+
+      var kind = document.createElement('span');
+      kind.className = 'pill kind ' + e.kind;
+      kind.textContent = KIND_LABEL[e.kind] || e.kind;
+      inner.appendChild(kind);
+
+      var when = document.createElement('div');
+      when.className = 'when';
+      when.textContent = fmtDate(e.date);
+      inner.appendChild(when);
+
+      var t = document.createElement('div');
+      t.className = 't';
+      t.textContent = e.title;
+      inner.appendChild(t);
+
+      if (e.description) {
+        var d = document.createElement('div');
+        d.className = 'd';
+        d.textContent = e.description;
+        inner.appendChild(d);
+      }
+      li.appendChild(inner);
+      tlEl.appendChild(li);
+    });
+    if (!shown.length) {
+      var none = document.createElement('li');
+      none.className = 'muted';
+      none.textContent = 'Nothing here yet — add the first event below.';
+      tlEl.appendChild(none);
+    }
+  }
+
+  function buildFilters() {
+    ['all', 'project', 'model', 'milestone'].forEach(function (t) {
+      var b = document.createElement('button');
+      b.textContent = t === 'all' ? 'All' : KIND_LABEL[t] + 's';
+      if (t === filter) b.className = 'active';
+      b.addEventListener('click', function () {
+        filter = t;
+        Array.prototype.forEach.call(filtersEl.children, function (x) { x.className = ''; });
+        b.className = 'active';
+        render();
+      });
+      filtersEl.appendChild(b);
+    });
+  }
+
+  fetch('data/timeline.json').then(function (r) {
+    if (!r.ok) throw new Error('no data yet');
+    return r.json();
+  }).then(function (data) {
+    events = data.events || [];
+    buildFilters();
+    render();
+  }).catch(function () {
+    tlEl.textContent = '';
+    var p = document.createElement('li');
+    p.className = 'muted';
+    p.textContent = 'No timeline data yet.';
+    tlEl.appendChild(p);
+  });
+
+  var issueUrl = 'https://github.com/mudler/localai.rocks/issues/new?' +
+    'title=' + encodeURIComponent('[Timeline] Event to add') +
+    '&body=' + encodeURIComponent(
+      '### Date\n(YYYY-MM or YYYY-MM-DD)\n\n' +
+      '### What happened?\n(Project started / model released / milestone)\n\n' +
+      '### Kind\nproject / model / milestone\n\n' +
+      '### One-line description + link\n');
+  document.getElementById('add-event').href = issueUrl;
+})();
+</script>
+</body>
+</html>
