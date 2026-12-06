@@ -12,7 +12,9 @@
         { "name": "llamafile", "url": "https://github.com/Mozilla-Ocho/llamafile", "description": "Single-file, zero-install LLM executables built on llama.cpp." },
         { "name": "exo", "url": "https://github.com/exo-explore/exo", "description": "Run frontier-scale models across a cluster of everyday devices." },
         { "name": "MLC-LLM", "url": "https://github.com/mlc-ai/mlc-llm", "description": "Universal compiler for deploying LLMs natively on GPUs and phones." },
-        { "name": "SGLang", "url": "https://github.com/sgl-project/sglang", "description": "Fast serving framework with structured language programs." }
+        { "name": "SGLang", "url": "https://github.com/sgl-project/sglang", "description": "Fast serving framework with structured language programs." },
+        { "name": "Strata", "url": "https://github.com/Niko1221/Strata", "description": "Big models on any consumer hardware — one-click install for Intel, AMD, Nvidia and Apple." },
+        { "name": "colibri", "url": "https://github.com/JustVugg/colibri", "description": "Hierarchical MoE inference: hot experts on GPU, warm in RAM, cold on NVMe. Written in C." }
       ]
     },
     {
@@ -47,7 +49,8 @@
         { "name": "whisper.cpp", "url": "https://github.com/ggml-org/whisper.cpp", "description": "Port of OpenAI Whisper to C/C++ — fast speech recognition anywhere." },
         { "name": "faster-whisper", "url": "https://github.com/SYSTRAN/faster-whisper", "description": "4x faster Whisper using CTranslate2." },
         { "name": "Piper", "url": "https://github.com/rhasspy/piper", "description": "Fast, local neural TTS — runs even on a Raspberry Pi." },
-        { "name": "Kokoro", "url": "https://github.com/hexgrad/kokoro", "description": "Open-weight 82M TTS with surprisingly good quality." }
+        { "name": "Kokoro", "url": "https://github.com/hexgrad/kokoro", "description": "Open-weight 82M TTS with surprisingly good quality." },
+        { "name": "VoiceStudio", "url": "https://github.com/debpalash/VoiceStudio", "description": "Open-source, fully-local ElevenLabs alternative — voice cloning and TTS." }
       ]
     },
     {
