@@ -246,6 +246,13 @@
       "url": "https://github.com/MoonshotAI/Kimi-K2"
     },
     {
+      "date": "2025-07-22",
+      "kind": "project",
+      "title": "hermes-agent starts",
+      "description": "Nous Research's \"agent that grows with you\" \u2014 becomes one of the most-starred agent repos.",
+      "url": "https://github.com/NousResearch/hermes-agent"
+    },
+    {
       "date": "2025-08",
       "kind": "model",
       "title": "gpt-oss",

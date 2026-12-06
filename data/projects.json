@@ -204,6 +204,11 @@
           "name": "Agent Zero",
           "url": "https://github.com/frdel/agent-zero",
           "description": "Personal AI agent framework that runs on your own hardware."
+        },
+        {
+          "name": "hermes-agent",
+          "url": "https://github.com/NousResearch/hermes-agent",
+          "description": "Nous Research's agent that grows with you \u2014 local-first, works with Claude, Codex and OpenAI-compatible models."
         }
       ]
     }
